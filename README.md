@@ -1,22 +1,22 @@
 <div align="center">
 
-<img src=".github/assets/icon.svg" alt="AndroidHarness logo" width="128">
+<img src=".github/assets/icon.svg" alt="Aetheria logo" width="128">
 
-# AndroidHarness
+# Aetheria
 
 **An AI coding agent and chat assistant that runs on your Android phone.**
 
 No PC needed. No root needed.
 
 <p>
-  <a href="https://github.com/Sanuu7/AndroidHarness/releases/latest"><img src=".github/assets/download-from-github.png" alt="Download from GitHub" height="54"></a>
+  <a href="https://github.com/Myth-Devv/aetheria/releases/latest"><img src=".github/assets/download-from-github.png" alt="Download from GitHub" height="54"></a>
   <a href="https://play.google.com/store/apps/details?id=com.androidharness.app"><img src=".github/assets/google-play.png" alt="Get it on Google Play" height="54"></a>
   <a href="https://buymeacoffee.com/sanuj7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="54"></a>
   <a href="https://discord.gg/NdC5K3XeWF"><img src=".github/assets/join-discord.png" alt="Join our Discord" height="54"></a>
 </p>
 
-[![Debug build](https://github.com/Sanuu7/AndroidHarness/actions/workflows/nightly.yml/badge.svg)](https://github.com/Sanuu7/AndroidHarness/actions/workflows/nightly.yml)
-[![Version](https://img.shields.io/badge/version-4.1-blue)](https://github.com/Sanuu7/AndroidHarness/releases/latest)
+[![Debug build](https://github.com/Myth-Devv/aetheria/actions/workflows/nightly.yml/badge.svg)](https://github.com/Myth-Devv/aetheria/actions/workflows/nightly.yml)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue)](https://github.com/Myth-Devv/aetheria/releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)](https://developer.android.com/about/versions/oreo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -24,7 +24,7 @@ No PC needed. No root needed.
 
 ## About
 
-AndroidHarness is a native Android app, written in Kotlin with Jetpack Compose, for working on real code projects from your phone. The agent reads and edits files, runs commands in a real Linux toolchain (bash, git, python, node), pushes to GitHub, drives a browser, and shows every step in a chat you can inspect.
+Aetheria is a native Android app, written in Kotlin with Jetpack Compose, for working on real code projects from your phone. Forked from [Sanuu7/AndroidHarness](https://github.com/Sanuu7/AndroidHarness), renamed and rebranded as Aetheria v1.0.0. The agent reads and edits files, runs commands in a real Linux toolchain (bash, git, python, node), pushes to GitHub, drives a browser, and shows every step in a chat you can inspect.
 
 The app has two sections:
 
