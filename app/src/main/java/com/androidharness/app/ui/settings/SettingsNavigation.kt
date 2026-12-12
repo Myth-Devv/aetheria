@@ -180,6 +180,12 @@ internal enum class SettingsPage(
         R.string.settings_group_integrations,
         "brave tavily serper serpapi linkup exa langsearch jina firecrawl marginalia keyless internet",
     ),
+    CONNECTORS(
+        R.string.connectors_title,
+        R.string.connectors_subtitle,
+        R.string.settings_group_integrations,
+        "connectors discord telegram github whatsapp instagram youtube facebook x spotify mcp servers integrations",
+    ),
     MCP(
         R.string.settings_page_mcp_title,
         R.string.settings_page_mcp_desc,

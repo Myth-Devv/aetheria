@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connectors Hub -->
+    <string name="connectors_title">Connectors</string>
+    <string name="connectors_subtitle">Link your apps once. Your AI can read and act in them, only with your permission.</string>
+    <string name="connectors_search_placeholder">Search apps</string>
+    <string name="connectors_empty">No apps match. Try another search.</string>
+    <string name="connectors_add_mcp_title">Add MCP Server</string>
+    <string name="connectors_add_mcp_desc">Connect a local or remote Model Context Protocol server</string>
+    <string name="connectors_add_mcp_action">Add Server</string>
+    <string name="connectors_connect">Connect</string>
+    <string name="connectors_disconnect">Disconnect</string>
+    <string name="connectors_status_disconnected">Disconnected</string>
+    <string name="connectors_status_readonly">Read-only</string>
+    <string name="connectors_status_live">Live</string>
+    <string name="connectors_readonly_note">This connector is read-only. Writes require explicit approval per action.</string>
+    <string name="connectors_mcp_tools_count">%1$d tools available</string>
+    <string name="connectors_readonly_hint">Read-only first. Writes ask every time.</string>
+
+    <!-- Connector categories -->
+    <string name="connectors_category_popular">Popular</string>
+    <string name="connectors_category_mcp">MCP Servers</string>
+    <string name="connectors_category_native">Native</string>
+
+    <!-- Connector specific details -->
+    <string name="connector_discord_detail">Read and reply in your servers</string>
+    <string name="connector_telegram_detail">Chat with your AI from anywhere</string>
+    <string name="connector_github_detail">Issues, PRs and code — already linked</string>
+    <string name="connector_whatsapp_detail">Business API — needs Meta app review</string>
+    <string name="connector_youtube_detail">Uploads, comments, analytics</string>
+    <string name="connector_instagram_detail">Creator account · posts and DMs</string>
+    <string name="connector_facebook_detail">Page posts, comments, Messenger</string>
+    <string name="connector_x_detail">Posts, DMs, spaces</string>
+    <string name="connector_spotify_detail">Playlists, playback, library</string>
+</resources>
