@@ -2,32 +2,14 @@ package com.androidharness.app.ui.settings
 
 import android.content.Context
 import android.net.Uri
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.DeveloperBoard
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.InfoOutline
-import androidx.compose.material.icons.filled.LockOutline
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
@@ -76,8 +58,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 id = "discord",
                 name = "Discord",
                 detail = "Read and reply in your servers",
-                glyph = Icons.DISCORD,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                glyph = ConnectorIcons.DISCORD,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Discord Developer Portal → Bot → Token",
                 color = 0xFF5865F2.toInt(),
                 readOnly = true
@@ -86,8 +68,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 id = "telegram",
                 name = "Telegram",
                 detail = "Chat with your AI from anywhere",
-                glyph = Icons.TELEGRAM,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                glyph = ConnectorIcons.TELEGRAM,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "BotFather → /newbot → Token",
                 color = 0xFF229ED9.toInt(),
                 readOnly = true
@@ -96,8 +78,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 id = "github",
                 name = "GitHub",
                 detail = "Issues, PRs and code — already linked",
-                glyph = Icons.GITHUB,
-                kind = ConnectorDef.ConnectorKind.NATIVE,
+                glyph = ConnectorIcons.GITHUB,
+                kind = ConnectorKind.NATIVE,
                 color = 0xFF2B2F36.toInt(),
                 autoConnect = true
             ),
@@ -105,8 +87,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 id = "whatsapp",
                 name = "WhatsApp",
                 detail = "Business API — needs Meta app review",
-                glyph = Icons.WHATSAPP,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                glyph = ConnectorIcons.WHATSAPP,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → WhatsApp Business → Token",
                 color = 0xFF25D366.toInt(),
                 readOnly = true
@@ -115,8 +97,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 id = "youtube",
                 name = "YouTube",
                 detail = "Uploads, comments, analytics",
-                glyph = Icons.YOUTUBE,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                glyph = ConnectorIcons.YOUTUBE,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Google Cloud → YouTube Data API v3 + OAuth",
                 color = 0xFFFF0033.toInt(),
                 readOnly = true
@@ -125,8 +107,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 id = "instagram",
                 name = "Instagram",
                 detail = "Creator account · posts and DMs",
-                glyph = Icons.INSTAGRAM,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                glyph = ConnectorIcons.INSTAGRAM,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Instagram Graph API → Token",
                 color = 0xFFE1306C.toInt(),
                 readOnly = true
@@ -135,8 +117,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 id = "facebook",
                 name = "Facebook",
                 detail = "Page posts, comments, Messenger",
-                glyph = Icons.FACEBOOK,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                glyph = ConnectorIcons.FACEBOOK,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Facebook Graph API → Token",
                 color = 0xFF1877F2.toInt(),
                 readOnly = true
@@ -145,8 +127,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 id = "x",
                 name = "X (Twitter)",
                 detail = "Posts, DMs, spaces",
-                glyph = Icons.X,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                glyph = ConnectorIcons.X,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "X Developer → OAuth 2.0 → Token",
                 color = 0xFF000000.toInt(),
                 readOnly = true
@@ -155,8 +137,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 id = "spotify",
                 name = "Spotify",
                 detail = "Playlists, playback, library",
-                glyph = Icons.SPOTIFY,
-                kind = ConnectorDef.ConnectorKind.REMOTE,
+                glyph = ConnectorIcons.SPOTIFY,
+                kind = ConnectorKind.REMOTE,
                 oauthHint = "Spotify Developer → OAuth → Token",
                 color = 0xFF1DB954.toInt(),
                 readOnly = true
@@ -170,8 +152,8 @@ internal fun ConnectorsSection(container: AppContainer) {
             id = "mcp:${s.name}",
             name = s.name,
             detail = if (s.isRemote) "Remote MCP server (${s.type})" else "Local MCP: ${s.command} ${s.args.joinToString(" ")}",
-            glyph = Icons.MCP_SERVER,
-            kind = if (s.isRemote) ConnectorDef.ConnectorKind.REMOTE else ConnectorDef.ConnectorKind.LOCAL,
+            glyph = ConnectorIcons.MCP_SERVER,
+            kind = if (s.isRemote) ConnectorKind.REMOTE else ConnectorKind.LOCAL,
             mcpConfig = s,
             color = MaterialTheme.colorScheme.primary.toArgb()
         )
@@ -241,7 +223,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         androidx.compose.material3.Icon(
-                            imageVector = Icons.DEFAULT_SEARCH,
+                            imageVector = androidx.compose.material.icons.Icons.Default.Search,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(48.dp)
@@ -263,7 +245,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                         ConnectorRow(
                             connector = connector,
                             isConnected = connector.isConnected(settings, mcpManager),
-                            isReadOnly = connector.kind != ConnectorDef.ConnectorKind.NATIVE || connector.readOnly,
+                            isReadOnly = connector.kind != ConnectorKind.NATIVE || connector.readOnly,
                             onToggle = { connect ->
                                 if (connect) connector.connect(scope, uiContext, mcpManager, settings, container)
                                 else connector.disconnect(scope, mcpManager, settings)
@@ -289,7 +271,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     androidx.compose.material3.Icon(
-                        imageVector = Icons.PLUS,
+                        imageVector = androidx.compose.material.icons.Icons.Default.Add,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp)
@@ -387,18 +369,18 @@ private fun ConnectorRow(
                             overflow = androidx.compose.ui.text.TextOverflow.Ellipsis
                         )
                         if (isConnected) {
-                            ConnectorsTypeChip(
+                            ConnectorTypeChip(
                                 label = when {
-                                    connector.kind == ConnectorDef.ConnectorKind.NATIVE -> "Native"
-                                    connector.kind == ConnectorDef.ConnectorKind.LOCAL -> "Local"
+                                    connector.kind == ConnectorKind.NATIVE -> "Native"
+                                    connector.kind == ConnectorKind.LOCAL -> "Local"
                                     else -> "Remote"
                                 },
                                 icon = { mod ->
                                     androidx.compose.material3.Icon(
                                         imageVector = when (connector.kind) {
-                                            ConnectorDef.ConnectorKind.NATIVE -> Icons.CODE
-                                            ConnectorDef.ConnectorKind.LOCAL -> Icons.TERMINAL
-                                            else -> Icons.CLOUD
+                                            ConnectorKind.NATIVE -> androidx.compose.material.icons.Icons.Default.Code
+                                            ConnectorKind.LOCAL -> androidx.compose.material.icons.Icons.Default.Terminal
+                                            else -> androidx.compose.material.icons.Icons.Default.Cloud
                                         },
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -438,7 +420,7 @@ private fun ConnectorRow(
                 // Action button
                 ConnectorsActionButton(
                     text = if (isConnected) stringResource(R.string.connectors_disconnect) else stringResource(R.string.connectors_connect),
-                    icon = if (isConnected) Icons.CHECK else Icons.PLUS,
+                    icon = if (isConnected) androidx.compose.material.icons.Icons.Default.Check else androidx.compose.material.icons.Icons.Default.Add,
                     onClick = { onToggle(!isConnected) },
                     variant = if (isConnected) ConnectorsButtonVariant.CONNECTED else ConnectorsButtonVariant.PRIMARY
                 )
@@ -459,9 +441,11 @@ private fun ConnectorRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icons.INFO_OUTLINE.render(
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.primary
+                            androidx.compose.material3.Icon(
+                                imageVector = androidx.compose.material.icons.Icons.Default.InfoOutline,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = it,
@@ -478,9 +462,11 @@ private fun ConnectorRow(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icons.CODE.render(
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                androidx.compose.material3.Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Default.Code,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = uiContext.getString(R.string.connectors_mcp_tools_count, status.toolCount),
@@ -494,9 +480,11 @@ private fun ConnectorRow(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icons.ERROR_OUTLINE.render(
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.error
+                                androidx.compose.material3.Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Default.ErrorOutline,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = status.error!!,
@@ -512,9 +500,11 @@ private fun ConnectorRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icons.LOCK_OUTLINE.render(
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            androidx.compose.material3.Icon(
+                                imageVector = androidx.compose.material.icons.Icons.Default.LockOutline,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = stringResource(R.string.connectors_readonly_hint),
@@ -597,175 +587,92 @@ sealed interface ConnectorGlyph {
     fun render(modifier: Modifier = Modifier, tint: Color = Color.White)
 }
 
-object Icons {
+object ConnectorIcons {
     object DISCORD : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.ui.res.painterResource(R.drawable.ic_brand_discord).also { it ->
-                androidx.compose.foundation.Image(
-                    painter = it,
-                    contentDescription = null,
-                    modifier = modifier,
-                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint)
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.ic_brand_discord),
+                contentDescription = null,
+                modifier = modifier,
+                colorFilter = ColorFilter.tint(tint)
+            )
     }
     object TELEGRAM : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_brand_telegram),
+            Image(
+                painter = painterResource(R.drawable.ic_brand_telegram),
                 contentDescription = null,
                 modifier = modifier,
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint)
+                colorFilter = ColorFilter.tint(tint)
             )
     }
     object GITHUB : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_github),
+            Image(
+                painter = painterResource(R.drawable.ic_github),
                 contentDescription = null,
                 modifier = modifier,
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint)
+                colorFilter = ColorFilter.tint(tint)
             )
     }
     object WHATSAPP : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_brand_whatsapp),
+            Image(
+                painter = painterResource(R.drawable.ic_brand_whatsapp),
                 contentDescription = null,
                 modifier = modifier,
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint)
+                colorFilter = ColorFilter.tint(tint)
             )
     }
     object YOUTUBE : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_brand_youtube),
+            Image(
+                painter = painterResource(R.drawable.ic_brand_youtube),
                 contentDescription = null,
                 modifier = modifier,
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint)
+                colorFilter = ColorFilter.tint(tint)
             )
     }
     object INSTAGRAM : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_brand_instagram),
+            Image(
+                painter = painterResource(R.drawable.ic_brand_instagram),
                 contentDescription = null,
                 modifier = modifier,
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint)
+                colorFilter = ColorFilter.tint(tint)
             )
     }
     object FACEBOOK : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_brand_facebook),
+            Image(
+                painter = painterResource(R.drawable.ic_brand_facebook),
                 contentDescription = null,
                 modifier = modifier,
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint)
+                colorFilter = ColorFilter.tint(tint)
             )
     }
     object X : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_brand_x),
+            Image(
+                painter = painterResource(R.drawable.ic_brand_x),
                 contentDescription = null,
                 modifier = modifier,
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint)
+                colorFilter = ColorFilter.tint(tint)
             )
     }
     object SPOTIFY : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_brand_spotify),
+            Image(
+                painter = painterResource(R.drawable.ic_brand_spotify),
                 contentDescription = null,
                 modifier = modifier,
-                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint)
-            )
-    }
-    object PLUS : ConnectorGlyph {
-        @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = null,
-                modifier = modifier,
-                tint = tint
-            )
-    }
-    object CHECK : ConnectorGlyph {
-        @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                modifier = modifier,
-                tint = tint
-            )
-    }
-    object CODE : ConnectorGlyph {
-        @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.Code,
-                contentDescription = null,
-                modifier = modifier,
-                tint = tint
-            )
-    }
-    object TERMINAL : ConnectorGlyph {
-        @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.Terminal,
-                contentDescription = null,
-                modifier = modifier,
-                tint = tint
-            )
-    }
-    object CLOUD : ConnectorGlyph {
-        @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.Cloud,
-                contentDescription = null,
-                modifier = modifier,
-                tint = tint
+                colorFilter = ColorFilter.tint(tint)
             )
     }
     object MCP_SERVER : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = Icons.Default.DeveloperBoard,
-                contentDescription = null,
-                modifier = modifier,
-                tint = tint
-            )
-    }
-    object INFO_OUTLINE : ConnectorGlyph {
-        @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.InfoOutline,
-                contentDescription = null,
-                modifier = modifier,
-                tint = tint
-            )
-    }
-    object ERROR_OUTLINE : ConnectorGlyph {
-        @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.ErrorOutline,
-                contentDescription = null,
-                modifier = modifier,
-                tint = tint
-            )
-    }
-    object LOCK_OUTLINE : ConnectorGlyph {
-        @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.LockOutline,
-                contentDescription = null,
-                modifier = modifier,
-                tint = tint
-            )
-    }
-    object DEFAULT_SEARCH : ConnectorGlyph {
-        @Composable override fun render(modifier: Modifier, tint: Color) =
-            androidx.compose.material3.Icon(
-                imageVector = Icons.Default.Search,
+                imageVector = androidx.compose.material.icons.Icons.Default.DeveloperBoard,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -773,23 +680,32 @@ object Icons {
     }
 }
 
-// Dummy McpManager for compile-time filter matching (never used at runtime)
+// Dummy McpManager for filter matching at compile time
 private object DummyMcpManager : McpManager(
-    context = androidx.compose.ui.platform.LocalContext.current,
-    linuxEnv = com.androidharness.app.data.env.LinuxEnvironmentManager(),
-    keys = com.androidharness.app.data.KeyStoreManager(),
+    context = androidx.compose.ui.platform.LocalContext.current.applicationContext,
+    linuxEnv = androidx.compose.ui.platform.LocalContext.current.getSystemService(Context.LINUX_ENVIRONMENT_MANAGER) as com.androidharness.app.data.env.LinuxEnvironmentManager,
+    keys = androidx.compose.ui.platform.LocalContext.current.getSystemService(Context.KEY_STORE_MANAGER) as com.androidharness.app.data.KeyStoreManager,
+    codeGraph = null,
+    configuration = null
 ) {
+    override val servers = kotlinx.coroutines.flow.MutableStateFlow(emptyList())
+        private set
+    override val _statuses = kotlinx.coroutines.flow.MutableStateFlow(emptyMap<String, McpServerStatus>())
+        private set
+    override suspend fun connect(name: String) {}
+    override fun disconnect(name: String) {}
+    override suspend fun setServerEnabled(name: String, enabled: Boolean) {}
+    override fun disconnectAll() {}
     override fun statusFor(name: String): McpServerStatus? = null
-    override suspend fun addServer(config: McpServerConfig) = kotlinx.coroutines.runBlocking { }
-    override suspend fun removeServer(name: String) = kotlinx.coroutines.runBlocking { }
-    override suspend fun setServerEnabled(name: String, enabled: Boolean) = kotlinx.coroutines.runBlocking { }
-    override fun disconnect(name: String) { }
-    override fun disconnectAll() { }
-    override fun activeTools(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig, permissionMode: com.androidharness.app.agent.PermissionMode, leaseId: String?) = kotlinx.coroutines.runBlocking { emptyList() }
-    override suspend fun testConnection(config: McpServerConfig) = kotlinx.coroutines.runBlocking { throw UnsupportedOperationException() }
-    override suspend fun startAuthentication(name: String) = kotlinx.coroutines.runBlocking { throw UnsupportedOperationException() }
-    override suspend fun completeAuthentication(stateParam: String?, code: String?) = kotlinx.coroutines.runBlocking { throw UnsupportedOperationException() }
+    override fun configuration(workspace: com.androidharness.app.workspace.WorkspaceFs): com.androidharness.app.config.HarnessConfig =
+        com.androidharness.app.config.HarnessConfig()
+    override fun workspaceConfigs(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig): List<McpServerConfig> = emptyList()
+    override fun workspaceConnectionName(workspace: com.androidharness.app.workspace.WorkspaceFs, config: McpServerConfig): String = ""
+    override suspend fun addServer(config: McpServerConfig) {}
+    override suspend fun removeServer(name: String) {}
+    override fun getToolsForWorkspace(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig, permissionMode: com.androidharness.app.agent.PermissionMode, leaseId: String?): List<com.androidharness.app.tools.Tool> = emptyList()
 }
 
+// Dummy settings for filter matching
 private val dummySettings = AppSettings()
-private val dummyMcp: McpManager = DummyMcpManager
+private val dummyMcp = DummyMcpManager

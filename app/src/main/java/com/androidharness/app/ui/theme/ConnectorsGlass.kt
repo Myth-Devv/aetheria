@@ -15,20 +15,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawPath
-import androidx.compose.ui.draw.drawRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Stroke
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toPx
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.effects.blur
 
 /**
  * Liquid-glass primitives for the Connectors hub — higher contrast, subtle
@@ -36,21 +35,17 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
  * pipeline so no new dependencies.
  */
 
-/** Glass mode for connectors: slightly stronger blur + edge highlight. */
-enum class ConnectorsGlassMode {
-    OFF,
-    LIQUID,
-    CHROME
-}
-
-/** Connectors-specific glass style. */
+/** Connectors-specific glass style extending the existing HarnessGlassStyle. */
 data class ConnectorsGlassStyle(
-    val mode: ConnectorsGlassMode = ConnectorsGlassMode.OFF,
+    val mode: HarnessGlassMode = HarnessGlassMode.OFF,
     val surface: Color = Color.Black,
     val transparency: Float = 0.45f,
     val edgeIntensity: Float = 0.18f,
     val highlightShift: Float = 0.08f
 )
+
+/** Internal composition local for connectors glass style. */
+internal val LocalConnectorsGlass = staticCompositionLocalOf { ConnectorsGlassStyle() }
 
 @Composable
 fun ConnectorsGlassSurface(
@@ -63,30 +58,29 @@ fun ConnectorsGlassSurface(
     border: BorderStroke? = null,
     content: @Composable () -> Unit,
 ) {
-    val active = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF &&
-        LocalHarnessGlassBackdrop.current != null
+    val harnessGlass = LocalHarnessGlass.current
+    val backdrop = LocalHarnessGlassBackdrop.current
+    val active = harnessGlass.mode != HarnessGlassMode.OFF && backdrop != null
     val glassStyle = remember {
         ConnectorsGlassStyle(
-            mode = if (active) ConnectorsGlassMode.LIQUID else ConnectorsGlassMode.OFF,
-            surface = LocalHarnessGlass.current.surface,
-            transparency = LocalHarnessGlass.current.transparency
+            mode = harnessGlass.mode,
+            surface = harnessGlass.surface,
+            transparency = harnessGlass.transparency
         )
     }
 
     if (active) {
-        val backdrop = LocalHarnessGlassBackdrop.current
         val edgeColor = MaterialTheme.colorScheme.primary.copy(alpha = glassStyle.edgeIntensity)
         val highlightColor = MaterialTheme.colorScheme.primary.copy(alpha = glassStyle.highlightShift)
         Surface(
             modifier = modifier
                 .fillMaxSize()
                 .drawBehind {
-                    // Subtle iridescent edge catch
-                    val bounds = size
+                    val size = this@drawBehind.size
                     val path = Path()
                     path.addRoundRect(
-                        Rect(Offset.Zero, bounds),
-                        shape.getCornerSize(bounds),
+                        Rect(Offset.Zero, size),
+                        shape.getCornerSize(size),
                         Path.Direction.CW
                     )
                     drawPath(
@@ -94,18 +88,17 @@ fun ConnectorsGlassSurface(
                         path = path,
                         style = Stroke(width = 1.dp.toPx())
                     )
-                    // Inner highlight at top
-                    val highlight = Path()
                     val highlightSize = Size(
-                        bounds.width - 2.dp.toPx(),
-                        bounds.height - (bounds.height * 0.35f) - 1.dp.toPx()
+                        size.width - 2.dp.toPx(),
+                        size.height - size.height * 0.35f - 1.dp.toPx()
                     )
+                    val highlight = Path()
                     highlight.addRoundRect(
                         Rect(
                             Offset(1.dp.toPx(), 1.dp.toPx()),
                             highlightSize
                         ),
-                        shape.getCornerSize(highlightSize),
+                        shape.getCornerSize(Size(highlightSize.width, highlightSize.height)),
                         Path.Direction.CW
                     )
                     drawPath(
@@ -153,10 +146,10 @@ fun ConnectorsGlassCard(
     contentColor: Color = contentColorFor(color),
     content: @Composable () -> Unit,
 ) {
-    val active = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF &&
-        LocalHarnessGlassBackdrop.current != null
+    val harnessGlass = LocalHarnessGlass.current
+    val backdrop = LocalHarnessGlassBackdrop.current
+    val active = harnessGlass.mode != HarnessGlassMode.OFF && backdrop != null
     if (active) {
-        val backdrop = LocalHarnessGlassBackdrop.current!!
         ConnectorsGlassSurface(
             modifier = modifier,
             shape = shape,
@@ -167,7 +160,7 @@ fun ConnectorsGlassCard(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(shape)
-                    .layerBackdrop(backdrop),
+                    .layerBackdrop(backdrop!!),
                 contentAlignment = Alignment.Center,
                 content = content
             )
@@ -202,7 +195,7 @@ fun LiveIndicator(
         label = "pulse"
     )
     androidx.compose.foundation.layout.Box(
-        modifier = modifier.size(8.dp).graphicsLayer { alpha = alpha.value },
+        modifier = modifier.size(8.dp).graphicsLayer { this.alpha = alpha.value },
         contentAlignment = Alignment.Center
     ) {
         androidx.compose.foundation.Canvas(Modifier.size(8.dp)) {
