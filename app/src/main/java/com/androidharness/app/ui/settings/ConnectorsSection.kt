@@ -2,14 +2,32 @@ package com.androidharness.app.ui.settings
 
 import android.content.Context
 import android.net.Uri
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.DeveloperBoard
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.InfoOutline
+import androidx.compose.material.icons.filled.LockOutline
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +50,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.rememberCoroutineScope
 import kotlin.math.max
 
 /**
@@ -58,7 +77,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Discord",
                 detail = "Read and reply in your servers",
                 glyph = Icons.DISCORD,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Discord Developer Portal → Bot → Token",
                 color = 0xFF5865F2.toInt(),
                 readOnly = true
@@ -68,7 +87,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Telegram",
                 detail = "Chat with your AI from anywhere",
                 glyph = Icons.TELEGRAM,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "BotFather → /newbot → Token",
                 color = 0xFF229ED9.toInt(),
                 readOnly = true
@@ -78,7 +97,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "GitHub",
                 detail = "Issues, PRs and code — already linked",
                 glyph = Icons.GITHUB,
-                kind = ConnectorKind.NATIVE,
+                kind = ConnectorDef.ConnectorKind.NATIVE,
                 color = 0xFF2B2F36.toInt(),
                 autoConnect = true
             ),
@@ -87,7 +106,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "WhatsApp",
                 detail = "Business API — needs Meta app review",
                 glyph = Icons.WHATSAPP,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → WhatsApp Business → Token",
                 color = 0xFF25D366.toInt(),
                 readOnly = true
@@ -97,7 +116,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "YouTube",
                 detail = "Uploads, comments, analytics",
                 glyph = Icons.YOUTUBE,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Google Cloud → YouTube Data API v3 + OAuth",
                 color = 0xFFFF0033.toInt(),
                 readOnly = true
@@ -107,7 +126,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Instagram",
                 detail = "Creator account · posts and DMs",
                 glyph = Icons.INSTAGRAM,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Instagram Graph API → Token",
                 color = 0xFFE1306C.toInt(),
                 readOnly = true
@@ -117,7 +136,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Facebook",
                 detail = "Page posts, comments, Messenger",
                 glyph = Icons.FACEBOOK,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Facebook Graph API → Token",
                 color = 0xFF1877F2.toInt(),
                 readOnly = true
@@ -127,7 +146,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "X (Twitter)",
                 detail = "Posts, DMs, spaces",
                 glyph = Icons.X,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "X Developer → OAuth 2.0 → Token",
                 color = 0xFF000000.toInt(),
                 readOnly = true
@@ -137,7 +156,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Spotify",
                 detail = "Playlists, playback, library",
                 glyph = Icons.SPOTIFY,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Spotify Developer → OAuth → Token",
                 color = 0xFF1DB954.toInt(),
                 readOnly = true
@@ -152,7 +171,7 @@ internal fun ConnectorsSection(container: AppContainer) {
             name = s.name,
             detail = if (s.isRemote) "Remote MCP server (${s.type})" else "Local MCP: ${s.command} ${s.args.joinToString(" ")}",
             glyph = Icons.MCP_SERVER,
-            kind = if (s.isRemote) ConnectorKind.REMOTE else ConnectorKind.LOCAL,
+            kind = if (s.isRemote) ConnectorDef.ConnectorKind.REMOTE else ConnectorDef.ConnectorKind.LOCAL,
             mcpConfig = s,
             color = MaterialTheme.colorScheme.primary.toArgb()
         )
@@ -244,7 +263,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                         ConnectorRow(
                             connector = connector,
                             isConnected = connector.isConnected(settings, mcpManager),
-                            isReadOnly = connector.kind != ConnectorKind.NATIVE || connector.readOnly,
+                            isReadOnly = connector.kind != ConnectorDef.ConnectorKind.NATIVE || connector.readOnly,
                             onToggle = { connect ->
                                 if (connect) connector.connect(scope, uiContext, mcpManager, settings, container)
                                 else connector.disconnect(scope, mcpManager, settings)
@@ -370,15 +389,15 @@ private fun ConnectorRow(
                         if (isConnected) {
                             ConnectorsTypeChip(
                                 label = when {
-                                    connector.kind == ConnectorKind.NATIVE -> "Native"
-                                    connector.kind == ConnectorKind.LOCAL -> "Local"
+                                    connector.kind == ConnectorDef.ConnectorKind.NATIVE -> "Native"
+                                    connector.kind == ConnectorDef.ConnectorKind.LOCAL -> "Local"
                                     else -> "Remote"
                                 },
                                 icon = { mod ->
                                     androidx.compose.material3.Icon(
                                         imageVector = when (connector.kind) {
-                                            ConnectorKind.NATIVE -> Icons.CODE
-                                            ConnectorKind.LOCAL -> Icons.TERMINAL
+                                            ConnectorDef.ConnectorKind.NATIVE -> Icons.CODE
+                                            ConnectorDef.ConnectorKind.LOCAL -> Icons.TERMINAL
                                             else -> Icons.CLOUD
                                         },
                                         contentDescription = null,
@@ -665,7 +684,7 @@ object Icons {
     object PLUS : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.Add,
+                imageVector = Icons.Default.Add,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -674,7 +693,7 @@ object Icons {
     object CHECK : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.Check,
+                imageVector = Icons.Default.Check,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -683,7 +702,7 @@ object Icons {
     object CODE : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.Code,
+                imageVector = Icons.Default.Code,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -692,7 +711,7 @@ object Icons {
     object TERMINAL : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.Terminal,
+                imageVector = Icons.Default.Terminal,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -701,7 +720,7 @@ object Icons {
     object CLOUD : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.Cloud,
+                imageVector = Icons.Default.Cloud,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -710,7 +729,7 @@ object Icons {
     object MCP_SERVER : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.DeveloperBoard,
+                imageVector = Icons.Default.DeveloperBoard,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -719,7 +738,7 @@ object Icons {
     object INFO_OUTLINE : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.InfoOutline,
+                imageVector = Icons.Default.InfoOutline,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -728,7 +747,7 @@ object Icons {
     object ERROR_OUTLINE : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.ErrorOutline,
+                imageVector = Icons.Default.ErrorOutline,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -737,7 +756,7 @@ object Icons {
     object LOCK_OUTLINE : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.LockOutline,
+                imageVector = Icons.Default.LockOutline,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -746,7 +765,7 @@ object Icons {
     object DEFAULT_SEARCH : ConnectorGlyph {
         @Composable override fun render(modifier: Modifier, tint: Color) =
             androidx.compose.material3.Icon(
-                imageVector = androidx.compose.material.icons.Icons.Default.Search,
+                imageVector = Icons.Default.Search,
                 contentDescription = null,
                 modifier = modifier,
                 tint = tint
@@ -754,6 +773,23 @@ object Icons {
     }
 }
 
-// Dummies for filter matching (compile-time only)
+// Dummy McpManager for compile-time filter matching (never used at runtime)
+private object DummyMcpManager : McpManager(
+    context = androidx.compose.ui.platform.LocalContext.current,
+    linuxEnv = com.androidharness.app.data.env.LinuxEnvironmentManager(),
+    keys = com.androidharness.app.data.KeyStoreManager(),
+) {
+    override fun statusFor(name: String): McpServerStatus? = null
+    override suspend fun addServer(config: McpServerConfig) = kotlinx.coroutines.runBlocking { }
+    override suspend fun removeServer(name: String) = kotlinx.coroutines.runBlocking { }
+    override suspend fun setServerEnabled(name: String, enabled: Boolean) = kotlinx.coroutines.runBlocking { }
+    override fun disconnect(name: String) { }
+    override fun disconnectAll() { }
+    override fun activeTools(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig, permissionMode: com.androidharness.app.agent.PermissionMode, leaseId: String?) = kotlinx.coroutines.runBlocking { emptyList() }
+    override suspend fun testConnection(config: McpServerConfig) = kotlinx.coroutines.runBlocking { throw UnsupportedOperationException() }
+    override suspend fun startAuthentication(name: String) = kotlinx.coroutines.runBlocking { throw UnsupportedOperationException() }
+    override suspend fun completeAuthentication(stateParam: String?, code: String?) = kotlinx.coroutines.runBlocking { throw UnsupportedOperationException() }
+}
+
 private val dummySettings = AppSettings()
-private val dummyMcp = McpManager(dummySettings)
+private val dummyMcp: McpManager = DummyMcpManager

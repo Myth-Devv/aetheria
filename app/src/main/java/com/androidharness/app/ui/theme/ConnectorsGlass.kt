@@ -22,7 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Stroke
-import androidx.compose.ui.graphics.drawscope.drawContext
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toPx
@@ -82,7 +82,7 @@ fun ConnectorsGlassSurface(
                 .fillMaxSize()
                 .drawBehind {
                     // Subtle iridescent edge catch
-                    val bounds = drawContext.size
+                    val bounds = size
                     val path = Path()
                     path.addRoundRect(
                         Rect(Offset.Zero, bounds),
@@ -96,12 +96,16 @@ fun ConnectorsGlassSurface(
                     )
                     // Inner highlight at top
                     val highlight = Path()
+                    val highlightSize = Size(
+                        bounds.width - 2.dp.toPx(),
+                        bounds.height - (bounds.height * 0.35f) - 1.dp.toPx()
+                    )
                     highlight.addRoundRect(
                         Rect(
                             Offset(1.dp.toPx(), 1.dp.toPx()),
-                            bounds - Offset(2.dp.toPx(), bounds.height * 0.35f)
+                            highlightSize
                         ),
-                        shape.getCornerSize(bounds),
+                        shape.getCornerSize(highlightSize),
                         Path.Direction.CW
                     )
                     drawPath(
