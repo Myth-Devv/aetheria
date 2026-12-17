@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.core.animateContentSize
+import androidx.compose.animation.core.tween
 import com.androidharness.app.AppContainer
 import com.androidharness.app.R
 import com.androidharness.app.data.AppSettings
@@ -59,7 +61,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Discord",
                 detail = "Read and reply in your servers",
                 glyph = ConnectorIcons.DISCORD,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Discord Developer Portal → Bot → Token",
                 color = 0xFF5865F2.toInt(),
                 readOnly = true
@@ -69,7 +71,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Telegram",
                 detail = "Chat with your AI from anywhere",
                 glyph = ConnectorIcons.TELEGRAM,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "BotFather → /newbot → Token",
                 color = 0xFF229ED9.toInt(),
                 readOnly = true
@@ -79,7 +81,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "GitHub",
                 detail = "Issues, PRs and code — already linked",
                 glyph = ConnectorIcons.GITHUB,
-                kind = ConnectorKind.NATIVE,
+                kind = ConnectorDef.ConnectorKind.NATIVE,
                 color = 0xFF2B2F36.toInt(),
                 autoConnect = true
             ),
@@ -88,7 +90,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "WhatsApp",
                 detail = "Business API — needs Meta app review",
                 glyph = ConnectorIcons.WHATSAPP,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → WhatsApp Business → Token",
                 color = 0xFF25D366.toInt(),
                 readOnly = true
@@ -98,7 +100,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "YouTube",
                 detail = "Uploads, comments, analytics",
                 glyph = ConnectorIcons.YOUTUBE,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Google Cloud → YouTube Data API v3 + OAuth",
                 color = 0xFFFF0033.toInt(),
                 readOnly = true
@@ -108,7 +110,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Instagram",
                 detail = "Creator account · posts and DMs",
                 glyph = ConnectorIcons.INSTAGRAM,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Instagram Graph API → Token",
                 color = 0xFFE1306C.toInt(),
                 readOnly = true
@@ -118,7 +120,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Facebook",
                 detail = "Page posts, comments, Messenger",
                 glyph = ConnectorIcons.FACEBOOK,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Facebook Graph API → Token",
                 color = 0xFF1877F2.toInt(),
                 readOnly = true
@@ -128,7 +130,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "X (Twitter)",
                 detail = "Posts, DMs, spaces",
                 glyph = ConnectorIcons.X,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "X Developer → OAuth 2.0 → Token",
                 color = 0xFF000000.toInt(),
                 readOnly = true
@@ -138,7 +140,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                 name = "Spotify",
                 detail = "Playlists, playback, library",
                 glyph = ConnectorIcons.SPOTIFY,
-                kind = ConnectorKind.REMOTE,
+                kind = ConnectorDef.ConnectorKind.REMOTE,
                 oauthHint = "Spotify Developer → OAuth → Token",
                 color = 0xFF1DB954.toInt(),
                 readOnly = true
@@ -153,7 +155,7 @@ internal fun ConnectorsSection(container: AppContainer) {
             name = s.name,
             detail = if (s.isRemote) "Remote MCP server (${s.type})" else "Local MCP: ${s.command} ${s.args.joinToString(" ")}",
             glyph = ConnectorIcons.MCP_SERVER,
-            kind = if (s.isRemote) ConnectorKind.REMOTE else ConnectorKind.LOCAL,
+            kind = if (s.isRemote) ConnectorDef.ConnectorKind.REMOTE else ConnectorDef.ConnectorKind.LOCAL,
             mcpConfig = s,
             color = MaterialTheme.colorScheme.primary.toArgb()
         )
@@ -245,7 +247,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                         ConnectorRow(
                             connector = connector,
                             isConnected = connector.isConnected(settings, mcpManager),
-                            isReadOnly = connector.kind != ConnectorKind.NATIVE || connector.readOnly,
+                            isReadOnly = connector.kind != ConnectorDef.ConnectorKind.NATIVE || connector.readOnly,
                             onToggle = { connect ->
                                 if (connect) connector.connect(scope, uiContext, mcpManager, settings, container)
                                 else connector.disconnect(scope, mcpManager, settings)
@@ -371,15 +373,15 @@ private fun ConnectorRow(
                         if (isConnected) {
                             ConnectorTypeChip(
                                 label = when {
-                                    connector.kind == ConnectorKind.NATIVE -> "Native"
-                                    connector.kind == ConnectorKind.LOCAL -> "Local"
+                                    connector.kind == ConnectorDef.ConnectorKind.NATIVE -> "Native"
+                                    connector.kind == ConnectorDef.ConnectorKind.LOCAL -> "Local"
                                     else -> "Remote"
                                 },
                                 icon = { mod ->
                                     androidx.compose.material3.Icon(
                                         imageVector = when (connector.kind) {
-                                            ConnectorKind.NATIVE -> androidx.compose.material.icons.Icons.Default.Code
-                                            ConnectorKind.LOCAL -> androidx.compose.material.icons.Icons.Default.Terminal
+                                            ConnectorDef.ConnectorKind.NATIVE -> androidx.compose.material.icons.Icons.Default.Code
+                                            ConnectorDef.ConnectorKind.LOCAL -> androidx.compose.material.icons.Icons.Default.Terminal
                                             else -> androidx.compose.material.icons.Icons.Default.Cloud
                                         },
                                         contentDescription = null,
@@ -680,32 +682,25 @@ object ConnectorIcons {
     }
 }
 
-// Dummy McpManager for filter matching at compile time
-private object DummyMcpManager : McpManager(
-    context = androidx.compose.ui.platform.LocalContext.current.applicationContext,
-    linuxEnv = androidx.compose.ui.platform.LocalContext.current.getSystemService(Context.LINUX_ENVIRONMENT_MANAGER) as com.androidharness.app.data.env.LinuxEnvironmentManager,
-    keys = androidx.compose.ui.platform.LocalContext.current.getSystemService(Context.KEY_STORE_MANAGER) as com.androidharness.app.data.KeyStoreManager,
-    codeGraph = null,
-    configuration = null
-) {
-    override val servers = kotlinx.coroutines.flow.MutableStateFlow(emptyList())
-        private set
-    override val _statuses = kotlinx.coroutines.flow.MutableStateFlow(emptyMap<String, McpServerStatus>())
-        private set
-    override suspend fun connect(name: String) {}
-    override fun disconnect(name: String) {}
-    override suspend fun setServerEnabled(name: String, enabled: Boolean) {}
-    override fun disconnectAll() {}
-    override fun statusFor(name: String): McpServerStatus? = null
-    override fun configuration(workspace: com.androidharness.app.workspace.WorkspaceFs): com.androidharness.app.config.HarnessConfig =
+// Dummy settings for filter matching at compile time
+private val dummySettings = AppSettings()
+
+// Simple McpManager wrapper for filter matching - doesn't actually connect
+private object DummyMcpManager {
+    val servers: kotlinx.coroutines.flow.StateFlow<List<McpServerConfig>> = kotlinx.coroutines.flow.MutableStateFlow(emptyList())
+    val _statuses: kotlinx.coroutines.flow.MutableStateFlow<Map<String, McpServerStatus>> = kotlinx.coroutines.flow.MutableStateFlow(emptyMap())
+    fun statusFor(name: String): McpServerStatus? = null
+    suspend fun connect(name: String) {}
+    suspend fun setServerEnabled(name: String, enabled: Boolean) {}
+    fun disconnect(name: String) {}
+    fun disconnectAll() {}
+    fun configuration(workspace: com.androidharness.app.workspace.WorkspaceFs): com.androidharness.app.config.HarnessConfig =
         com.androidharness.app.config.HarnessConfig()
-    override fun workspaceConfigs(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig): List<McpServerConfig> = emptyList()
-    override fun workspaceConnectionName(workspace: com.androidharness.app.workspace.WorkspaceFs, config: McpServerConfig): String = ""
-    override suspend fun addServer(config: McpServerConfig) {}
-    override suspend fun removeServer(name: String) {}
-    override fun getToolsForWorkspace(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig, permissionMode: com.androidharness.app.agent.PermissionMode, leaseId: String?): List<com.androidharness.app.tools.Tool> = emptyList()
+    fun workspaceConfigs(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig): List<McpServerConfig> = emptyList()
+    fun workspaceConnectionName(workspace: com.androidharness.app.workspace.WorkspaceFs, config: McpServerConfig): String = ""
+    suspend fun addServer(config: McpServerConfig) {}
+    suspend fun removeServer(name: String) {}
+    fun getToolsForWorkspace(workspace: com.androidharness.app.workspace.WorkspaceFs, snapshot: com.androidharness.app.config.HarnessConfig, permissionMode: com.androidharness.app.agent.PermissionMode, leaseId: String?): List<com.androidharness.app.tools.Tool> = emptyList()
 }
 
-// Dummy settings for filter matching
-private val dummySettings = AppSettings()
 private val dummyMcp = DummyMcpManager
