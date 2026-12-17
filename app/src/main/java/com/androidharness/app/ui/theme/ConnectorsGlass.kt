@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,11 +77,11 @@ fun ConnectorsGlassSurface(
             modifier = modifier
                 .fillMaxSize()
                 .drawBehind {
-                    val size = this@drawBehind.size
+                    val sz = this@drawBehind.size
                     val path = Path()
                     path.addRoundRect(
-                        Rect(Offset.Zero, size),
-                        shape.getCornerSize(size),
+                        Rect(Offset.Zero, sz),
+                        shape.getCornerSize(sz),
                         Path.Direction.CW
                     )
                     drawPath(
@@ -88,17 +89,16 @@ fun ConnectorsGlassSurface(
                         path = path,
                         style = Stroke(width = 1.dp.toPx())
                     )
-                    val highlightSize = Size(
-                        size.width - 2.dp.toPx(),
-                        size.height - size.height * 0.35f - 1.dp.toPx()
-                    )
+                    val highlightWidth = sz.width - 2.dp.toPx()
+                    val highlightHeight = sz.height - sz.height * 0.35f - 1.dp.toPx()
+                    val highlightSize = Size(highlightWidth, highlightHeight)
                     val highlight = Path()
                     highlight.addRoundRect(
                         Rect(
                             Offset(1.dp.toPx(), 1.dp.toPx()),
                             highlightSize
                         ),
-                        shape.getCornerSize(Size(highlightSize.width, highlightSize.height)),
+                        shape.getCornerSize(highlightSize),
                         Path.Direction.CW
                     )
                     drawPath(
@@ -310,7 +310,8 @@ fun ConnectorsFilterTabs(
                     .fillMaxWidth()
                     .height(36.dp)
                     .weight(1f),
-                colors = androidx.compose.material3.ChipDefaults.ChipColors(
+                enabled = true,
+                colors = androidx.compose.material3.ChipDefaults.chipColors(
                     containerColor = if (isSelected) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
@@ -345,27 +346,17 @@ fun ConnectorsActionButton(
     variant: ConnectorsButtonVariant = ConnectorsButtonVariant.PRIMARY
 ) {
     val colors = when (variant) {
-        ConnectorsButtonVariant.PRIMARY -> androidx.compose.material3.ButtonDefaults.ButtonColors(
+        ConnectorsButtonVariant.PRIMARY -> androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
         )
-        ConnectorsButtonVariant.CONNECTED -> androidx.compose.material3.ButtonDefaults.ButtonColors(
+        ConnectorsButtonVariant.CONNECTED -> androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
-            contentColor = MaterialTheme.colorScheme.secondary,
-            outlinedButtonColors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
-                contentColor = MaterialTheme.colorScheme.secondary,
-                borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)
-            )
+            contentColor = MaterialTheme.colorScheme.secondary
         )
-        ConnectorsButtonVariant.DANGER -> androidx.compose.material3.ButtonDefaults.ButtonColors(
+        ConnectorsButtonVariant.DANGER -> androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
-            contentColor = MaterialTheme.colorScheme.error,
-            outlinedButtonColors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
-                contentColor = MaterialTheme.colorScheme.error,
-                borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
-            )
+            contentColor = MaterialTheme.colorScheme.error
         )
     }
     if (variant == ConnectorsButtonVariant.PRIMARY) {
