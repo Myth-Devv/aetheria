@@ -9,16 +9,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawPath
+import androidx.compose.ui.draw.drawRect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Stroke
+import androidx.compose.ui.graphics.drawscope.drawContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toPx
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.kyant.backdrop.effects.blur
 
 /**
  * Liquid-glass primitives for the Connectors hub — higher contrast, subtle
@@ -73,34 +83,31 @@ fun ConnectorsGlassSurface(
                 .drawBehind {
                     // Subtle iridescent edge catch
                     val bounds = drawContext.size
-                    val path = androidx.compose.ui.graphics.Path()
+                    val path = Path()
                     path.addRoundRect(
-                        androidx.compose.ui.geometry.Rect(
-                            Offset.Zero,
-                            bounds.toSize()
-                        ),
+                        Rect(Offset.Zero, bounds),
                         shape.getCornerSize(bounds),
-                        androidx.compose.ui.graphics.Path.Direction.CW
+                        Path.Direction.CW
                     )
                     drawPath(
                         edgeColor,
                         path = path,
-                        style = androidx.compose.ui.graphics.Stroke(width = 1.dp.toPx())
+                        style = Stroke(width = 1.dp.toPx())
                     )
                     // Inner highlight at top
-                    val highlight = androidx.compose.ui.graphics.Path()
+                    val highlight = Path()
                     highlight.addRoundRect(
-                        androidx.compose.ui.geometry.Rect(
+                        Rect(
                             Offset(1.dp.toPx(), 1.dp.toPx()),
                             bounds - Offset(2.dp.toPx(), bounds.height * 0.35f)
                         ),
                         shape.getCornerSize(bounds),
-                        androidx.compose.ui.graphics.Path.Direction.CW
+                        Path.Direction.CW
                     )
                     drawPath(
                         highlightColor,
                         path = highlight,
-                        style = androidx.compose.ui.graphics.Stroke(width = 0.5.dp.toPx())
+                        style = Stroke(width = 0.5.dp.toPx())
                     )
                 },
             shape = shape,

@@ -2,6 +2,7 @@ package com.androidharness.app.ui.settings
 
 import android.content.Context
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,16 +11,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androidharness.app.AppContainer
 import com.androidharness.app.R
-import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.FeatureAvailability
 import com.androidharness.app.data.SettingsRepository
@@ -59,7 +60,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 glyph = Icons.DISCORD,
                 kind = ConnectorKind.REMOTE,
                 oauthHint = "Discord Developer Portal → Bot → Token",
-                color = 0xFF5865F2.toInt()
+                color = 0xFF5865F2.toInt(),
+                readOnly = true
             ),
             ConnectorDef(
                 id = "telegram",
@@ -68,7 +70,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 glyph = Icons.TELEGRAM,
                 kind = ConnectorKind.REMOTE,
                 oauthHint = "BotFather → /newbot → Token",
-                color = 0xFF229ED9.toInt()
+                color = 0xFF229ED9.toInt(),
+                readOnly = true
             ),
             ConnectorDef(
                 id = "github",
@@ -86,7 +89,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 glyph = Icons.WHATSAPP,
                 kind = ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → WhatsApp Business → Token",
-                color = 0xFF25D366.toInt()
+                color = 0xFF25D366.toInt(),
+                readOnly = true
             ),
             ConnectorDef(
                 id = "youtube",
@@ -95,7 +99,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 glyph = Icons.YOUTUBE,
                 kind = ConnectorKind.REMOTE,
                 oauthHint = "Google Cloud → YouTube Data API v3 + OAuth",
-                color = 0xFFFF0033.toInt()
+                color = 0xFFFF0033.toInt(),
+                readOnly = true
             ),
             ConnectorDef(
                 id = "instagram",
@@ -104,7 +109,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 glyph = Icons.INSTAGRAM,
                 kind = ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Instagram Graph API → Token",
-                color = 0xFFE1306C.toInt()
+                color = 0xFFE1306C.toInt(),
+                readOnly = true
             ),
             ConnectorDef(
                 id = "facebook",
@@ -113,7 +119,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 glyph = Icons.FACEBOOK,
                 kind = ConnectorKind.REMOTE,
                 oauthHint = "Meta Developer → Facebook Graph API → Token",
-                color = 0xFF1877F2.toInt()
+                color = 0xFF1877F2.toInt(),
+                readOnly = true
             ),
             ConnectorDef(
                 id = "x",
@@ -122,7 +129,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 glyph = Icons.X,
                 kind = ConnectorKind.REMOTE,
                 oauthHint = "X Developer → OAuth 2.0 → Token",
-                color = 0xFF000000.toInt()
+                color = 0xFF000000.toInt(),
+                readOnly = true
             ),
             ConnectorDef(
                 id = "spotify",
@@ -131,7 +139,8 @@ internal fun ConnectorsSection(container: AppContainer) {
                 glyph = Icons.SPOTIFY,
                 kind = ConnectorKind.REMOTE,
                 oauthHint = "Spotify Developer → OAuth → Token",
-                color = 0xFF1DB954.toInt()
+                color = 0xFF1DB954.toInt(),
+                readOnly = true
             ),
         )
     }
@@ -237,7 +246,7 @@ internal fun ConnectorsSection(container: AppContainer) {
                             isConnected = connector.isConnected(settings, mcpManager),
                             isReadOnly = connector.kind != ConnectorKind.NATIVE || connector.readOnly,
                             onToggle = { connect ->
-                                if (connect) connector.connect(scope, uiContext, mcpManager, settings)
+                                if (connect) connector.connect(scope, uiContext, mcpManager, settings, container)
                                 else connector.disconnect(scope, mcpManager, settings)
                             },
                             onDetail = { expanded[connector.id] = !(expanded[connector.id] ?: false) },
@@ -495,14 +504,6 @@ private fun ConnectorRow(
                             )
                         }
                     }
-                                text = stringResource(R.string.connectors_readonly_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                        }
-                    }
                 }
             }
         }
@@ -519,6 +520,7 @@ data class ConnectorDef(
     val oauthHint: String? = null,
     val color: Int = 0xFF64748B,
     val autoConnect: Boolean = false,
+    val readOnly: Boolean = false,
     val mcpConfig: McpServerConfig? = null,
     var status: McpServerStatus? = null,
 ) {
@@ -538,11 +540,10 @@ data class ConnectorDef(
 
     fun isConnected(settings: AppSettings, mcpManager: McpManager): Boolean = when {
         kind == ConnectorKind.NATIVE -> autoConnect || (id == "github" && settings.githubConnected)
-        kind == ConnectorKind.NATIVE -> false
         else -> mcpConfig?.enabled == true && mcpManager.statusFor(mcpConfig!!.name)?.state == "connected"
     }
 
-    fun connect(scope: CoroutineScope, context: Context, mcpManager: McpManager, settings: AppSettings) {
+    fun connect(scope: CoroutineScope, context: Context, mcpManager: McpManager, settings: AppSettings, container: AppContainer) {
         when (kind) {
             ConnectorKind.NATIVE -> {
                 if (id == "github") {
